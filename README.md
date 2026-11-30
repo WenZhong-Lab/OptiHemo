@@ -1,10 +1,10 @@
-# OptiHemo: Image-Based Quantification of Plasma Cell-Free Hemoglobin and Hemolysis Assessment
+# OptiHemo: Rapid Reference-based Optical Estimation of Cell-Free Hemoglobin for Hemolysis Assessment
 
 Here, we developed OptiHemo, an imaging- and machine-learning-based approach for rapid,
 non-destructive CFHb quantification and automated hemolysis assessment.
 
-Code and frozen artifacts accompanying the manuscript *"Rapid and Non-Destructive Imaging-Based
-Quantification of Cell-Free Hemoglobin for Hemolysis Assessment"*.
+Code and frozen artifacts accompanying the manuscript *"Rapid Reference-based Optical Estimation
+of Cell-Free Hemoglobin for Hemolysis Assessment"*.
 
 OptiHemo estimates cell-free hemoglobin (CFHb) concentration from a single photograph of a
 centrifuged plasma tube and classifies hemolysis at a 50 mg/dL threshold. The current release is **V5**, the model used for the manuscript.
