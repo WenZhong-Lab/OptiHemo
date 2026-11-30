@@ -12,7 +12,7 @@ estimate. The deployed V5 model uses a single-tube **GY-5** color-reference pane
 correction, 25 color features selected by RFECV, and a weighted Ridge-stacking ensemble of Ridge,
 Lasso, and Elastic Net base learners.
 
-The previous V4 model is archived in `legacy_v4/`; V4 and V5 numbers are not directly comparable.
+The previous V4 model remains available from the git history/tag `v1.0.1`; V4 and V5 numbers are not directly comparable.
 
 ## Data
 

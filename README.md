@@ -8,7 +8,7 @@ Quantification of Cell-Free Hemoglobin for Hemolysis Assessment"*.
 
 OptiHemo estimates cell-free hemoglobin (CFHb) concentration from a single photograph of a
 centrifuged plasma tube and classifies hemolysis at a 50 mg/dL threshold. The current release is
-**V5**. The previous V4 model, code, and official outputs are retained under [`legacy_v4/`](legacy_v4/).
+**V5**. The previous V4 release remains available from the git history/tag `v1.0.1`.
 
 ## Current model (V5)
 
@@ -52,33 +52,32 @@ maximum training concentration (1108.51 mg/dL).
 ├── MODEL_CARD.md
 ├── LICENSE
 ├── requirements.txt
-├── v5/
-│   ├── code/
-│   │   ├── reproduce_model_v5.py       # frozen-artifact reproduction
-│   │   ├── full_pipeline_weighted_panel.py
-│   │   ├── eval_weight_combo.py
-│   │   ├── extract_float_features.py
-│   │   ├── screen_tube_subsets.py
-│   │   ├── screen_stability.py
-│   │   ├── run_full_A_metaalpha_wgrid.py
-│   │   ├── aggregate_fullA.py
-│   │   ├── build_supplementary_tables_v5.py
-│   │   ├── plot_style.py
-│   │   └── plot_*.py
-│   ├── metadata/
-│   │   ├── sample_list.txt
-│   │   ├── splitdata_formodel.txt
-│   │   ├── panel_group_map.csv
-│   │   ├── patch_means.csv
-│   │   └── features_float_k1_r02.csv
-│   ├── reproduce_model_v5.sh
-│   └── results/
-│       ├── final_model/                # bundle, run metadata, predictions
-│       ├── panel_selection/            # 15-panel selection table
-│       ├── supplementary/              # Supplementary Tables S1–S5
-│       ├── figures/                    # main and supplementary figures
-│       └── tables/                     # full 375-configuration results and timing
-└── legacy_v4/                          # previous V4 release, retained for traceability
+└── v5/
+    ├── code/
+    │   ├── reproduce_model_v5.py
+    │   ├── full_pipeline_weighted_panel.py
+    │   ├── eval_weight_combo.py
+    │   ├── extract_float_features.py
+    │   ├── screen_tube_subsets.py
+    │   ├── screen_stability.py
+    │   ├── run_full_A_metaalpha_wgrid.py
+    │   ├── aggregate_fullA.py
+    │   ├── build_supplementary_tables_v5.py
+    │   ├── plot_style.py
+    │   └── plot_*.py
+    ├── metadata/
+    │   ├── sample_list.txt
+    │   ├── splitdata_formodel.txt
+    │   ├── panel_group_map.csv
+    │   ├── patch_means.csv
+    │   └── features_float_k1_r02.csv
+    ├── reproduce_model_v5.sh
+    └── results/
+        ├── final_model/
+        ├── panel_selection/
+        ├── supplementary/
+        ├── figures/
+        └── tables/
 ```
 
 ## Quick reproduction
@@ -100,11 +99,6 @@ The 526 plasma images and the standard-color reference images are not stored in 
 They are deposited in Zenodo (DOI: 10.5281/zenodo.22936478). The frozen feature matrix for the final GY-5
 panel, sample metadata, split definitions, and all output predictions are included under `v5/`.
 
-## Legacy V4
-
-`legacy_v4/` contains the previous release: 15-feature model, RF/XGBoost/MLP stacking, internal
-80/20 validation, and piecewise out-of-fold calibration. It is kept for traceability and for
-reproduction of the earlier manuscript version.
 
 ## License
 
