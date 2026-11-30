@@ -7,8 +7,7 @@ Code and frozen artifacts accompanying the manuscript *"Rapid and Non-Destructiv
 Quantification of Cell-Free Hemoglobin for Hemolysis Assessment"*.
 
 OptiHemo estimates cell-free hemoglobin (CFHb) concentration from a single photograph of a
-centrifuged plasma tube and classifies hemolysis at a 50 mg/dL threshold. The current release is
-**V5**. The previous V4 release remains available from the git history/tag `v1.0.1`.
+centrifuged plasma tube and classifies hemolysis at a 50 mg/dL threshold. The current release is **V5**, the model used for the manuscript.
 
 ## Current model (V5)
 

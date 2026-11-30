@@ -3,7 +3,7 @@
 """
 Build SupplementaryMaterial_Table__V5.xlsx from the current V5 data.
 
-Sheets follow the V4 layout:
+Sheets follow the supplementary table layout:
   Table S1  sample characteristics + test predictions
   Table S2  data partitioning by batch/lighting
   Sheet1    batch-ID mapping

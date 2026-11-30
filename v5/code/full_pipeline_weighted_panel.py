@@ -10,13 +10,13 @@ full_pipeline_weighted_panel.py
   - LOBO 选 top3
   - 加权 Stacking（meta Ridge α 网格）
   - OOF / LOBO / Nested 各一次
-  - 固定校准 A/B 后处理
+  - 每折自动校准（Plan C，两参数线性校准）
 
 注意：sklearn 1.3 的 RFECV 不支持 sample_weight，因此特征选择不加权；
 加权只作用于基模型和 meta。这是完整流程下的标准做法。
 
 用法：
-  python full_pipeline_weighted_panel.py --tag=k1_r03 --scheme=w150_20 --cal=A --n_jobs=12
+  python full_pipeline_weighted_panel.py --tag=k1_r02 --scheme=w100_20 --cal=auto --n_jobs=12
 """
 
 import argparse

@@ -12,7 +12,7 @@ estimate. The deployed V5 model uses a single-tube **GY-5** color-reference pane
 correction, 25 color features selected by RFECV, and a weighted Ridge-stacking ensemble of Ridge,
 Lasso, and Elastic Net base learners.
 
-The previous V4 model remains available from the git history/tag `v1.0.1`; V4 and V5 numbers are not directly comparable.
+This model card describes the V5 release used for the manuscript.
 
 ## Data
 
@@ -123,11 +123,4 @@ bash v5/reproduce_model_v5.sh
 
 The script verifies that predictions regenerated from
 `v5/metadata/features_float_k1_r02.csv` and `v5/results/final_model/final_model_bundle.pkl` match
-the stored test predictions. Raw images will be available from Zenodo (DOI to be added).
-
-## Version history
-
-| Version | Feature selection | Base learners | Validation | Test samples | Test R² |
-|---|---|---|---|---|---:|
-| V4 | 15 features, Ridge RFECV | RF + XGBoost + MLP | 80/20 internal + 164-image test | 41 | 0.9084–0.9395 |
-| **V5** | **25 features, ElasticNet RFECV** | **Ridge + Lasso + Elastic Net** | **Nested 5-fold + 344-image test** | **86** | **0.8689–0.8927** |
+the stored test predictions. Raw images are available from Zenodo (DOI: 10.5281/zenodo.22936478).
