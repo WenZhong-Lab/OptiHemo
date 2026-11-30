@@ -1,4 +1,5 @@
 # 复现输出
+model_v5_repro/
 model_v4_repro/
 verify_full_repro/
 *.pyc
@@ -9,3 +10,6 @@ __pycache__/
 # 图片数据 (本地保留供验证与 Zenodo 上传; 不入 GitHub)
 data/
 data.tar.gz
+
+# 稿件草稿（不入 GitHub）
+*.docx

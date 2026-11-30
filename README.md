@@ -1,94 +1,107 @@
-# CFHbQ: Image-Based Quantification of Plasma Cell-Free Hemoglobin and Hemolysis Assessment
+# OptiHemo: Image-Based Quantification of Plasma Cell-Free Hemoglobin and Hemolysis Assessment
 
-Code accompanying the manuscript *"Rapid and Non-Destructive Imaging-Based Quantification of
-Cell-Free Hemoglobin for Hemolysis Assessment"* (under review).
+Code and frozen artifacts accompanying the manuscript *"Rapid and Non-Destructive Imaging-Based
+Quantification of Cell-Free Hemoglobin for Hemolysis Assessment"*.
 
-CFHbQ predicts cell-free hemoglobin (CFHb) concentration from a single photograph of a centrifuged
-plasma tube (43 color features → RFECV feature selection → Stacking ensemble → out-of-fold piecewise
-recalibration), and classifies hemolysis with a 50 mg/dL decision threshold.
+OptiHemo estimates cell-free hemoglobin (CFHb) concentration from a single photograph of a
+centrifuged plasma tube and classifies hemolysis at a 50 mg/dL threshold. The current release is
+**V5**. The previous V4 model, code, and official outputs are retained under [`legacy_v4/`](legacy_v4/).
 
-## Repository structure
+## Current model (V5)
 
-```
+| Component | Setting |
+|---|---|
+| Reference panel | Single-tube **GY-5** panel |
+| Batch correction | Per-batch, per-channel multiplicative RGB correction (`scale_mean`); reference from the six training batches |
+| Feature extraction | 43 color features from the batch-corrected plasma ROI |
+| Feature selection | RFECV with standardized ElasticNet (α = 0.1, l1_ratio = 0.8); 25/43 features retained |
+| Candidate regressors | Ridge, Lasso, Elastic Net, SVR, random forest, XGBoost, MLP |
+| Base learners | Ridge, Lasso, Elastic Net (top three by leave-one-batch-out RMSE) |
+| Meta-learner | Ridge stacking; α selected from [0.01, 0.1, 1, 2, 5, 15, 20, 25, 30]; final α = 30 |
+| Sample weighting | `w100_20`: CFHb ≤100 mg/dL weighted 20; others weighted 1; normalized to mean 1 |
+| Calibration | `pred_cal = clip(a × pred + b, 0, None)`; final a = 1.047, b = −17.0 |
+| Decision threshold | 50 mg/dL |
+
+### Data
+
+- 526 modeling images from **268 plasma samples**
+- Training: **182 images / 182 plasma samples** (six training batches)
+- Independent test: **344 images / 86 plasma samples** (same 86 samples imaged under four
+  illumination conditions: standard, baffle, reduced, and increased illumination)
+- No separate internal validation set; training performance was assessed by nested five-fold CV
+
+### Performance
+
+| Evaluation | R² | RMSE (mg/dL) | Hemolysis accuracy | Sensitivity | Specificity |
+|---|---:|---:|---:|---:|---:|
+| Nested five-fold CV (n = 182) | 0.8567 | 90.6 | 96.70% | 96.88% | 95.45% |
+| Independent test, pooled (n = 344) | 0.8802 | 103.1 | 96.51% | 98.93% | 85.94% |
+
+Independent-test R² by illumination condition: 0.8794 (standard), 0.8798 (baffle), 0.8689
+(reduced), and 0.8927 (increased). R² and RMSE were calculated after clipping predictions at the
+maximum training concentration (1108.51 mg/dL).
+
+## Repository layout
+
+```text
 .
-├── plasma_pipeline.py            # main pipeline: batch correction → feature extraction →
-│                                 #   feature selection → training → OOF recalibration → evaluation
-├── model_training_v2_1.py        # model trainer (RF / XGBoost / MLP / Stacking / Voting)
-├── cut_plasma_target_region.py   # plasma ROI segmentation (Lab thresholding + morphology)
-├── reproduce_model_v4.sh         # one-command reproduction (frozen features, no image processing)
-├── requirements.txt              # pinned environment
-├── sample_list.txt               # per-image metadata (batch, split, concentration, flags)
-├── splitdata_formodel.txt        # batch-level train/test split definition
-├── MODEL_CARD.md                 # model card (configuration & official metrics)
-└── results/                      # official model outputs (model_V4)
-    ├── features_20260818_170937.csv           # frozen 43-feature snapshot (526 × 43)
-    ├── calibration.json                       # piecewise recalibration (breakpoint 40 mg/dL)
-    ├── correction_factors.csv                 # per-batch RGB correction factors
-    ├── stacking_model.pkl                     # deployed Stacking model (load with joblib.load)
-    ├── summary.csv, predictions_test_set*.csv # evaluation outputs
-    ├── oof_predictions.csv                    # out-of-fold predictions on the 289 training images
-    ├── stacking_conc_predict_validation_results.csv  # internal-validation predictions
-    │                                          #   (pre-recalibration; see results/calibration.json)
-    └── v3.1_official_results.json             # consolidated official metrics
+├── README.md
+├── MODEL_CARD.md
+├── LICENSE
+├── requirements.txt
+├── v5/
+│   ├── code/
+│   │   ├── reproduce_model_v5.py       # frozen-artifact reproduction
+│   │   ├── full_pipeline_weighted_panel.py
+│   │   ├── eval_weight_combo.py
+│   │   ├── extract_float_features.py
+│   │   ├── screen_tube_subsets.py
+│   │   ├── screen_stability.py
+│   │   ├── run_full_A_metaalpha_wgrid.py
+│   │   ├── aggregate_fullA.py
+│   │   ├── build_supplementary_tables_v5.py
+│   │   ├── plot_style.py
+│   │   └── plot_*.py
+│   ├── metadata/
+│   │   ├── sample_list.txt
+│   │   ├── splitdata_formodel.txt
+│   │   ├── panel_group_map.csv
+│   │   ├── patch_means.csv
+│   │   └── features_float_k1_r02.csv
+│   ├── reproduce_model_v5.sh
+│   └── results/
+│       ├── final_model/                # bundle, run metadata, predictions
+│       ├── panel_selection/            # 15-panel selection table
+│       ├── supplementary/              # Supplementary Tables S1–S5
+│       ├── figures/                    # main and supplementary figures
+│       └── tables/                     # full 375-configuration results and timing
+└── legacy_v4/                          # previous V4 release, retained for traceability
 ```
 
-The imaging data (`data/blood_imag/`) are not stored in this repository — see **Data** below.
+## Quick reproduction
+
+The final model can be reproduced from the frozen feature matrix without raw images:
+
+```bash
+pip install -r requirements.txt
+bash v5/reproduce_model_v5.sh
+```
+
+The script loads `v5/results/final_model/final_model_bundle.pkl`, applies it to the 344 independent
+test images in `v5/metadata/features_float_k1_r02.csv`, and verifies that the regenerated
+predictions match `v5/results/final_model/test_pred.csv`.
 
 ## Data
 
-The imaging dataset is deposited in the Zenodo archive (**DOI: to be added**). Download and extract
-it so that the images sit under `data/blood_imag/` in this repository; the full pipeline
-(`python plasma_pipeline.py`) will then run from the raw images. Without the images, the quick
-reproduction route below still works from the frozen artifacts in `results/`.
+The 526 plasma images and the standard-color reference images are not stored in this repository.
+They will be deposited in Zenodo (DOI to be added). The frozen feature matrix for the final GY-5
+panel, sample metadata, split definitions, and all output predictions are included under `v5/`.
 
-* **Plasma images** (`data/blood_imag/<batch>/plasma/<sample_id>/`): one photograph per sample
-  (centrifuged EDTA plasma tube; tube kept in a fixed holder against an LED backlight).
-  526 images from 25 acquisition batches were used for model development and evaluation;
-  the 164-image independent test set comprises the same 41 plasma samples imaged under
-  four background-light conditions (bgl1100 / bgl1100_Baffle / bgl1050 / bgl1120).
-* **Standard color solutions** (`data/blood_imag/<batch>/calibration/<HUE>/`): Chinese Pharmacopoeia
-  (2020) standard colorimetric solutions (cobalt chloride, potassium dichromate and copper sulfate
-  mixed in defined proportions, filled in Nessler tubes), six hues (GY, YG, Y, OY, OR, BR) × levels
-  0.5–10; levels 5–10 are included here, as used in this study. Batch correction factors are derived
-  from these solutions only (reference level estimated from the training batches; no plasma image or
-  label enters factor estimation).
-* `sample_list.txt` columns: `SampleName`, `BatchID`, `SampleID`, `Concentration` (mg/dL),
-  `splitData` (`train_set` / `test_set1–4`), `exclude`, illumination flags, etc.
+## Legacy V4
 
-## Environment
-
-```
-pip install -r requirements.txt      # python 3.10; scikit-learn 1.3.0, xgboost 0.82, opencv, skimage, ...
-```
-
-## Reproduction
-
-**Quick (recommended, minutes):** reproduces the deployed model from the frozen feature snapshot —
-no image processing required.
-
-```bash
-bash reproduce_model_v4.sh            # outputs to model_v4_repro/
-```
-
-Expected (identical to `results/`): independent test mean R² = **0.9241**, RMSE = 97.5 mg/dL;
-internal validation (n = 73) R² = **0.8915**, RMSE = 74.0 mg/dL; hemolysis accuracy 98.8 %
-(threshold 50 mg/dL, independent test). Note: the pipeline's console prints the internal-validation
-metrics after applying only the high-segment recalibration line (R² = 0.8916, RMSE = 73.97); the
-piecewise-recalibrated values reported in the paper (0.8915 / 74.0) are obtained by applying
-`results/calibration.json` and are also listed in `results/v3.1_official_results.json`.
-
-**Full (from images):** recomputes features from the raw images in `./data/blood_imag` and reruns
-the whole pipeline (feature extraction → RFECV → training → recalibration → evaluation).
-
-```bash
-python plasma_pipeline.py                                  # automatic: uses ./data/blood_imag
-python plasma_pipeline.py --fixed_features=model_v4        # + skip RFECV (deterministic 15 features)
-```
-
-Note: RFECV sits on a flat CV plateau where two features (`Lab_L_median` vs `CIECAM02_J`) differ in
-Ridge |coef| by ~1e-12, so its selection can flip under floating-point noise of image processing.
-For bit-level reproducibility use `--fixed_features=model_v4` (the 15 official features written in
-`plasma_pipeline.py`), which is also the route used by `reproduce_model_v4.sh`.
+`legacy_v4/` contains the previous release: 15-feature model, RF/XGBoost/MLP stacking, internal
+80/20 validation, and piecewise out-of-fold calibration. It is kept for traceability and for
+reproduction of the earlier manuscript version.
 
 ## License
 

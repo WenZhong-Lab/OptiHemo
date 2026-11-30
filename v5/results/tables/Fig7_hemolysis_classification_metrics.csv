@@ -1,0 +1,9 @@
+group,n,TN,FP,FN,TP,accuracy,sensitivity,specificity
+Nested CV,182,21.0,1.0,5.0,155.0,0.967032967032967,0.96875,0.9545454545454546
+Nested CV | ≤100 mg/dL,33,,,,,0.8787878787878788,,
+Nested CV | 100–300 mg/dL,48,,,,,0.9583333333333334,,
+Nested CV | >300 mg/dL,101,,,,,1.0,,
+Independent test,344,55.0,9.0,3.0,277.0,0.9651162790697675,0.9892857142857143,0.859375
+Independent test | ≤100 mg/dL,164,,,,,0.926829268292683,,
+Independent test | 100–300 mg/dL,24,,,,,1.0,,
+Independent test | >300 mg/dL,156,,,,,1.0,,

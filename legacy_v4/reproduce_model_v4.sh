@@ -8,15 +8,16 @@
 # 从图像完整重算特征: python plasma_pipeline.py   (自动使用 ./data/blood_imag)
 # ============================================================
 set -e
-cd "$(dirname "$0")"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
 
-OUT_DIR="${1:-model_v4_repro}"
-FEAT_SNAPSHOT="results/features_20260818_170937.csv"
+OUT_DIR="${1:-$ROOT/model_v4_repro}"
+FEAT_SNAPSHOT="$ROOT/results/features_20260818_170937.csv"
 
 echo "=== 冻结特征流水线 (输出: $OUT_DIR) ==="
 rm -rf "$OUT_DIR"
 mkdir -p "$OUT_DIR"
-(cd "$OUT_DIR" && python ../plasma_pipeline.py \
+(cd "$OUT_DIR" && python "$ROOT/plasma_pipeline.py" \
     --out_dir="$OUT_DIR" \
     --model_dir="$OUT_DIR" \
     --fixed_features=model_v4 \
