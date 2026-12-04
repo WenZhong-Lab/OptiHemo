@@ -95,7 +95,7 @@ predictions match `v5/results/final_model/test_pred.csv`.
 ## Data
 
 The 526 plasma images and the standard-color reference images are not stored in this repository.
-They are deposited in Zenodo (DOI: 10.5281/zenodo.22936478). The frozen feature matrix for the final GY-5
+They are deposited in Zenodo (DOI: [10.5281/zenodo.24710255]). The frozen feature matrix for the final GY-5
 panel, sample metadata, split definitions, and all output predictions are included under `v5/`.
 
 
