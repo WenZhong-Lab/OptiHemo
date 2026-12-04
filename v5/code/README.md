@@ -22,4 +22,4 @@ The remaining scripts are the reference implementation used for the V5 analysis:
 - `plot_*.py` — figures in `v5/results/figures/`
 
 These training scripts expect the internal data layout used during development. The raw images are
-not included in this repository and are deposited in Zenodo (DOI: 10.5281/zenodo.22936478).
+not included in this repository and are deposited in Zenodo (DOI:[10.5281/zenodo.24710255]).
